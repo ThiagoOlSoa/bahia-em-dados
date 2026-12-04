@@ -1,0 +1,61 @@
+name: App - Testes e deploy
+permissions:
+  contents: read
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    name: Lint e testes (com PostgreSQL de teste)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: teste
+          POSTGRES_DB: teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI_TEST_DB_URL: postgresql://postgres:teste@localhost:5432/teste
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        working-directory: app
+        run: pip install -r requirements.txt pytest flake8
+      - name: Lint
+        working-directory: app
+        run: flake8 . --max-line-length=100 --extend-ignore=E128,E501
+      - name: Testes
+        working-directory: app
+        run: pytest -v
+  deploy:
+    name: Deploy no Render e health check
+    needs: test
+    if: github.event_name == 'push' && vars.ENABLE_RENDER_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar o deploy hook do Render
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+      - name: Health check pós-deploy
+        env:
+          APP_URL: ${{ secrets.APP_HEALTHCHECK_URL }}
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS "${APP_URL%/}/healthz"; then
+              echo; echo "Aplicação saudável."; exit 0
+            fi
+            sleep 15
+          done
+          exit 1

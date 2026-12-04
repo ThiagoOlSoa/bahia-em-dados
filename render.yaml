@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bahia-em-dados
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./app/Dockerfile
+    dockerContext: ./app
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: AIVEN_DB_URL
+        sync: false

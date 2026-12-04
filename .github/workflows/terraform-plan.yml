@@ -1,0 +1,61 @@
+name: Terraform - Plan (pull request)
+permissions:
+  contents: read
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  validate:
+    name: fmt e validate (sem credenciais)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+  plan:
+    name: plan (PR do próprio repositório)
+    needs: validate
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.ENABLE_TERRAFORM_APPLY == 'true'
+    concurrency:
+      group: terraform-state
+      cancel-in-progress: false
+    env:
+      TF_VAR_aiven_api_token: ${{ secrets.AIVEN_API_TOKEN }}
+      TF_VAR_aiven_project: ${{ secrets.AIVEN_PROJECT }}
+      TF_VAR_cloud_name: ${{ vars.CLOUD_NAME }}
+      TF_VAR_pg_plan: ${{ vars.PG_PLAN }}
+      TF_VAR_service_name: ${{ vars.SERVICE_NAME }}
+      TF_VAR_existing_service_name: ${{ vars.EXISTING_SERVICE_NAME }}
+      TF_HTTP_ADDRESS: ${{ secrets.TF_STATE_ADDRESS }}
+      TF_HTTP_LOCK_ADDRESS: ${{ secrets.TF_STATE_ADDRESS }}/lock
+      TF_HTTP_UNLOCK_ADDRESS: ${{ secrets.TF_STATE_ADDRESS }}/lock
+      TF_HTTP_LOCK_METHOD: POST
+      TF_HTTP_UNLOCK_METHOD: DELETE
+      TF_HTTP_USERNAME: ${{ secrets.TF_STATE_USERNAME }}
+      TF_HTTP_PASSWORD: ${{ secrets.TF_STATE_PASSWORD }}
+      TF_HTTP_RETRY_WAIT_MIN: "5"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive
+      - name: Terraform init
+        run: terraform init -input=false
+      - name: Terraform validate
+        run: terraform validate
+      - name: Terraform plan
+        run: terraform plan -input=false -no-color -out=tfplan
