@@ -53,7 +53,7 @@ Flask, PostgreSQL, Docker, Terraform, GitHub Actions, Render. Sem login conforme
 
 ### Infraestrutura usada na entrega
 
-O Terraform provisionou PostgreSQL exclusivo para a AV3, no projeto `av3-devops`, com plano Free (`do-sfo`), serviço `bahia-em-dados-pg`, banco `bahia_av3` e usuário `bahia_av3_user`. Não mude o modo depois do apply nem reutilize recursos de mesmo nome sem planejamento.
+O Terraform provisionou PostgreSQL exclusivo para a AV3, no projeto `av3-devops`, com plano Free-1-1gb (DigitalOcean São Francisco, `do-sfo`), serviço `bahia-em-dados-pg`, banco `bahia_av3` e usuário `bahia_av3_user`. Não mude o modo depois do apply nem reutilize recursos de mesmo nome sem planejamento.
 
 ## Estrutura
 
@@ -67,4 +67,4 @@ Rotas: GET /, POST /municipios, GET /municipios/<id>/editar, POST /municipios/<i
 
 ## Situação
 
-A CI com PostgreSQL descartável aprovou 17 testes. O plan autenticado previu 3 adições, 0 alterações e 0 exclusões. O [apply na main](https://github.com/ThiagoOlSoa/bahia-em-dados/actions/runs/47334011940/job/145044635569) teve aprovação manual e criou os três recursos da AV3. Deploy no Render, CRUD em produção e segundo apply ainda não estão comprovados nesta revisão. Consulte [checklist](CHECKLIST.md), [evidências](docs/validacao.md), [status](docs/STATUS_AV3.md) e [relatório de commits](docs/relatorio-commits.md).
+A CI com PostgreSQL descartável aprovou 17 testes. O plan autenticado previu 3 adições, 0 alterações e 0 exclusões. O [apply na main](https://github.com/ThiagoOlSoa/bahia-em-dados/actions/runs/47334011940/job/145044635569) teve aprovação manual e criou os três recursos da AV3. O serviço da Aiven está Running. O deploy no Render aguarda autenticação alternativa: o GitHub vinculado permite deploys, mas não login. CRUD em produção e segundo apply ainda pendentes. Consulte [checklist](CHECKLIST.md), [evidências](docs/validacao.md), [status](docs/STATUS_AV3.md) e [relatório de commits](docs/relatorio-commits.md).
