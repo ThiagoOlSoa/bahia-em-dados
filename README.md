@@ -26,7 +26,7 @@ Flask, PostgreSQL, Docker, Terraform, GitHub Actions, Render. Sem login conforme
 6. Render: New Blueprint, repositório bahia-em-dados, main, Docker, Free. Defina AIVEN_DB_URL com a URI do banco bahia_av3 e SSL, sem revelar o valor. Prefira usuário dedicado da AV3 com privilégios suficientes para criar a tabela e executar o CRUD; não use o database defaultdb da AV2.
 7. Abra o serviço, consulte IBGE, cadastre, liste, edite e exclua um registro de demonstração. Confira /healthz, /api/municipios e persistência após novo deploy. A resposta 503 é testada em CI: não desligue o banco em uso para demonstrá-la.
 8. O Render publica após checks aprovados. Deploy hook é opcional: desabilite auto-deploy se utilizar ENABLE_RENDER_DEPLOY=true e configure os secrets do hook. Não use ambos.
-9. Destroy é manual, exige confirmação DESTRUIR e revisão. Execute somente após a avaliação ou em infraestrutura descartável autorizada. Nunca destrua AV2 nem importe seu serviço neste state.
+9. O workflow de destroy só simula (`terraform plan -destroy`): exige `PLANEJAR`, branch `main`, serviço exclusivo e revisão no Environment. Não remove infraestrutura.
 
 ### Secrets (Actions)
 
