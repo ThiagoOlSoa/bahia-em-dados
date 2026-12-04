@@ -42,6 +42,26 @@ jobs:
         run: terraform validate
       - name: Terraform plan
         run: terraform plan -input=false -no-color -out=tfplan
+      - name: Bloquear plano perigoso
+        shell: bash
+        run: |
+          terraform show -json tfplan | jq -e --arg existing "$TF_VAR_existing_service_name" '
+            def safe_actions:
+              . == ["no-op"] or . == ["read"] or . == ["create"] or . == ["update"];
+            all((.resource_changes // [])[];
+              (.change.actions | safe_actions) and
+              (if $existing == "" then true
+               else
+                 (.change.actions == ["no-op"] or .change.actions == ["create"]) and
+                 .change.after.service_name == $existing and
+                 ((.address == "aiven_pg_database.app" and .change.after.database_name == "bahia_av3") or
+                  (.address == "aiven_pg_user.extra" and .change.after.username == "bahia_av3_user"))
+               end)
+            )
+          ' >/dev/null || {
+            echo "::error::Plano recusado: operação destrutiva ou fora do escopo seguro da AV3."
+            exit 1
+          }
       - name: Terraform apply
         run: terraform apply -input=false -auto-approve tfplan
       - name: Resumo (sem valores sensíveis)

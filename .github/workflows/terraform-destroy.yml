@@ -1,11 +1,11 @@
-name: Terraform - Destroy (manual)
+name: Terraform - Plan de destroy (somente simulação)
 permissions:
   contents: read
 on:
   workflow_dispatch:
     inputs:
       confirmar:
-        description: "Digite DESTRUIR para confirmar"
+        description: "Digite PLANEJAR para confirmar a simulação"
         required: true
 concurrency:
   group: terraform-state
@@ -28,8 +28,8 @@ env:
 
 jobs:
   destroy:
-    name: destroy
-    if: github.ref == 'refs/heads/main' && inputs.confirmar == 'DESTRUIR' && vars.ENABLE_TERRAFORM_APPLY == 'true'
+    name: plan de destroy
+    if: github.ref == 'refs/heads/main' && inputs.confirmar == 'PLANEJAR' && vars.ENABLE_TERRAFORM_APPLY == 'true' && vars.EXISTING_SERVICE_NAME == ''
     environment: production
     runs-on: ubuntu-latest
     defaults:
@@ -42,5 +42,6 @@ jobs:
           terraform_version: "1.9.5"
       - name: Terraform init
         run: terraform init -input=false
-      - name: Terraform destroy
-        run: terraform destroy -input=false -auto-approve
+      # Preserva os recursos usados na avaliação; não executa destruição.
+      - name: Terraform plan -destroy (sem executar)
+        run: terraform plan -destroy -input=false -no-color
