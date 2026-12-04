@@ -2,12 +2,18 @@
 
 - [x] Adaptação do modelo, cinco campos e código CRUD/IBGE.
 - [x] README, ADR comparativo, diagrama e roteiro individual.
-- [x] Três testes isolados do cliente IBGE, sintaxe Python/JS e YAML.
-- [ ] Aprovação do tema e número de serviço pelo professor.
-- [ ] Conferir commits e workflows executados.
-- [ ] State remoto privado e Environment com revisor.
-- [ ] Terraform fmt/validate em push e plan em PR.
-- [ ] Apply aprovado e idempotência comprovada.
-- [ ] Destroy comprovado em ambiente descartável, se possível; não destruir AV2.
-- [ ] Testes Flask/PostgreSQL, deploy Render, CRUD e health check reais.
-- [ ] Evidências sem segredos, relatório de commits, vídeo até 5 min, ZIP final.
+- [x] Conferir os três commits iniciais e a revisão comprovada pelas execuções.
+- [x] [Lint e 17 testes Flask/PostgreSQL descartável](https://github.com/ThiagoOlSoa/bahia-em-dados/actions/runs/47261623808/job/144802197608), incluindo CRUD e casos de `/healthz`.
+- [x] [Terraform fmt e validate em push](https://github.com/ThiagoOlSoa/bahia-em-dados/actions/runs/47261623650/job/144802196965), com `init -backend=false`.
+- [x] Projeto do GitLab destinado ao state verificado como privado.
+- [ ] Aprovação do tema e número de serviço pelo professor, quando aplicável.
+- [ ] Confirmar proteção salva do Environment `production`, revisor obrigatório e limitação à `main`.
+- [ ] Confirmar elegibilidade de PostgreSQL Free exclusivo na Aiven, sem alterar a AV2.
+- [ ] Validar autenticação do backend e analisar `plan` em PR interno.
+- [ ] Dois applies na `main` com aprovação manual; comprovar persistência do state e ausência de recriação.
+- [ ] Registrar workflow de destroy com proteção; não destruir recursos da avaliação nem da AV2.
+- [ ] Deploy Free no Render, CRUD/IBGE reais, health check, interface móvel e persistência após novo deploy.
+- [ ] Conferência final de que os serviços são gratuitos e de que o repositório, o ZIP e as evidências não contêm segredos.
+- [ ] Evidências finais, revisão entregue no relatório de commits, vídeo individual de até 5 min e ZIP para Canvas.
+
+Confira [a matriz de validação](docs/validacao.md). Checks de CI não são evidências de produção.

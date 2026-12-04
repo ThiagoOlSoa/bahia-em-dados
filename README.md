@@ -19,12 +19,12 @@ Flask, PostgreSQL, Docker, Terraform, GitHub Actions, Render. Sem login conforme
 ## Reprodução pelo navegador
 
 1. Crie repositório GitHub público dedicado, envie o código e habilite Actions. Nunca envie .env, tokens, state ou arquivos de plano.
-2. Confirme plano Free e região da Aiven. Para provisionar serviço novo, use projeto elegível e deixe EXISTING_SERVICE_NAME vazio. Se o limite impedir, utilize o modo compartilhado descrito abaixo, preservando a AV2.
+2. Confirme a elegibilidade do plano Free e a região no console Aiven. A oferta gratuita limita PostgreSQL por organização. Para provisionar serviço novo, use projeto elegível e deixe EXISTING_SERVICE_NAME vazio. Se o limite impedir, utilize o modo compartilhado descrito abaixo, preservando a AV2.
 3. Crie projeto GitLab privado exclusivo do state e um token com escopo api. Copie o Project ID. Endereço do state: https://gitlab.com/api/v4/projects/<PROJECT_ID>/terraform/state/av3-bahia. O state contém segredos.
 4. GitHub Settings → Secrets and variables → Actions: configure os secrets e variáveis abaixo. Settings → Environments: crie production, exija revisor autorizado, limite deployments à main e desabilite bypass. Só habilite ENABLE_TERRAFORM_APPLY depois de configurar a proteção. Sem esta configuração externa, o workflow não garante revisão obrigatória.
 5. Abra PR interno, confira fmt, validate e plan. Faça merge. Dispare Terraform - Apply manualmente na main e obtenha aprovação do revisor. Confira o resumo e os recursos na Aiven. Repita o apply para verificar idempotência. Não altere o modo de infraestrutura no mesmo state.
-6. Render: New Blueprint, repositório bahia-em-dados, main, Docker, Free. Defina AIVEN_DB_URL com a URI do banco bahia_av3 e SSL, sem revelar o valor. O modelo usa o administrador para criar a tabela; uma conta dedicada com privilégios mínimos é preferível.
-7. Abra o serviço, consulte IBGE, cadastre, liste, edite e exclua um registro de demonstração. Confira /healthz (200 conectado, 503 indisponível), /api/municipios e persistência após novo deploy.
+6. Render: New Blueprint, repositório bahia-em-dados, main, Docker, Free. Defina AIVEN_DB_URL com a URI do banco bahia_av3 e SSL, sem revelar o valor. Prefira usuário dedicado da AV3 com privilégios suficientes para criar a tabela e executar o CRUD; não use o database defaultdb da AV2.
+7. Abra o serviço, consulte IBGE, cadastre, liste, edite e exclua um registro de demonstração. Confira /healthz, /api/municipios e persistência após novo deploy. A resposta 503 é testada em CI: não desligue o banco em uso para demonstrá-la.
 8. O Render publica após checks aprovados. Deploy hook é opcional: desabilite auto-deploy se utilizar ENABLE_RENDER_DEPLOY=true e configure os secrets do hook. Não use ambos.
 9. Destroy é manual, exige confirmação DESTRUIR e revisão. Execute somente após a avaliação ou em infraestrutura descartável autorizada. Nunca destrua AV2 nem importe seu serviço neste state.
 
@@ -67,4 +67,4 @@ Rotas: GET /, POST /municipios, GET /municipios/<id>/editar, POST /municipios/<i
 
 ## Situação
 
-Código adaptado do modelo; publicação no GitHub em andamento. A execução real da infraestrutura, o CRUD em produção, a aprovação do tema e o vídeo ainda precisam ser comprovados. Consulte CHECKLIST.md.
+O código está publicado no GitHub. A CI com PostgreSQL descartável aprovou os 17 testes; Terraform fmt e validate passaram sem autenticar o backend. Ainda não há comprovação nessa revisão de plan autenticado, apply aprovado, deploy no Render ou CRUD real pelo navegador. Consulte [checklist](CHECKLIST.md), [evidências de validação](docs/validacao.md) e [relatório de commits](docs/relatorio-commits.md).
