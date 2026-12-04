@@ -1,0 +1,7 @@
+<div class="fields">
+  <label>Código IBGE<input name="codigo_ibge" type="number" required min="2900000" max="2999999" value="{{ item.codigo_ibge if item else '' }}"></label>
+  <label>Município<input name="municipio" required maxlength="120" value="{{ item.municipio if item else '' }}"></label>
+  <label>Estado<input name="estado" required maxlength="40" value="{{ item.estado if item else 'Bahia' }}" readonly></label>
+  <label>Região<input name="regiao" required maxlength="40" value="{{ item.regiao if item else 'Nordeste' }}" readonly></label>
+  <label class="wide">Região geográfica imediata<input name="regiao_imediata" required maxlength="120" value="{{ item.regiao_imediata if item else '' }}"></label>
+</div>
