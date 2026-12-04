@@ -13,13 +13,19 @@
 
 O apply da AV3 não removeu recursos. Separadamente, o antigo serviço da AV2 na Aiven foi removido após autorização para liberar a vaga gratuita, sem alteração no repositório ou no serviço Render da AV2. Isso não comprova que o aplicativo antigo continuou funcional sem o banco anterior.
 
-## Render: bloqueio de acesso
+## Render e testes de produção (04/12/2026)
 
-O GitHub está vinculado ao Render para deploys, mas não serve como login nessa conta. A autenticação em outro método é necessária para criar o serviço. Não houve deploy nem teste de produção nesta rodada.
+[Aplicação pública](https://bahia-em-dados.onrender.com/) · [Deploy inicial](https://dashboard.render.com/web/srv-dc9g0bjrjlhs7384hbng/deploys/dep-dc9g0brrjlhs7384hcb0) · [Redeploy](https://dashboard.render.com/web/srv-dc9g0bjrjlhs7384hbng/deploys/dep-dc9g1at9el5s73eivkmg).
 
-## Aceite ainda pendente
+| Verificação | Resultado observado |
+|---|---|
+| [Segundo apply](https://github.com/ThiagoOlSoa/bahia-em-dados/actions/runs/47390169936/job/145241093003) | Novo aval no Environment `production`. **0 adicionados, 0 alterados e 0 destruídos** usando o mesmo state remoto. |
+| Deploy e configuração | Free, Docker, branch `main` no commit `5683627`, checagem `/healthz` e deploy automático após checks. Banco externo exclusivo AV3; sem uso do usuário administrador. |
+| [Health check](https://bahia-em-dados.onrender.com/healthz) | HTTP 200, `database: connected` e `status: ok`. Não foi provocado 503 em produção; o caso de falha foi testado no CI. |
+| [IBGE ao vivo](https://bahia-em-dados.onrender.com/api/ibge/municipios) | 417 municípios, com os cinco campos do formulário preenchidos ao selecionar Camaçari. |
+| CRUD no navegador | Cadastro de Camaçari, edição temporária do nome, rejeição de duplicidade e exclusão do registro criado para o teste, com confirmação e conferência na lista. O navegador rejeitou o código fora da faixa (123). |
+| [API de cadastros](https://bahia-em-dados.onrender.com/api/municipios) | Três registros oficiais de demonstração: Feira de Santana, Lauro de Freitas e Salvador. |
+| Persistência | O segundo deploy ficou Live; os mesmos três registros foram conferidos no navegador após a atualização. |
+| Interface móvel | Meta viewport, formulário de uma coluna abaixo de 600 px e tabela com rolagem horizontal foram conferidos no código. Não houve homologação visual num aparelho móvel. |
 
-1. Executar segundo apply, com nova aprovação manual, para provar persistência do state e zero recriações. Não executar destroy da AV3.
-2. Após o deploy Free no Render, verificar `/healthz` 200, `/api/municipios`, `/api/ibge/municipios`, consulta IBGE, os cinco campos, cadastro, edição, exclusão de item de teste, duplicidade e persistência após novo deploy. Conferir interface móvel.
-3. Confirmar permissões do usuário no banco exclusivo. `/healthz` testa conexão, não as permissões do CRUD. O 503 já é verificado em CI; não desligar banco em uso para demonstrá-lo.
-4. Incluir apenas evidências reais e sem credenciais, gravar vídeo individual de até cinco minutos e montar `AV3_THIAGO_SOARES.zip`.
+As capturas estão na pasta de evidências do ZIP. O cadastro público faz parte do escopo acadêmico: não inserir dados pessoais. O Render Free pode demorar a responder após um período de inatividade. A gravação do vídeo individual, a conferência visual no celular e o envio ao Canvas ficam com o estudante.

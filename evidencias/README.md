@@ -13,3 +13,5 @@ Inclua capturas numeradas correspondentes ao que realmente foi executado. Para A
 Aiven verificada no console: serviço Running, Free-1-1gb, DigitalOcean São Francisco (`do-sfo`), no projeto `av3-devops`.
 
 Deploy, CRUD em produção, persistência e segundo apply só devem receber evidência depois de verificações reais. Não reutilize capturas da AV2.
+
+As evidências do pacote de entrega estão na pasta `evidencias/` ao lado da pasta do repositório. O relatório [Validação](../docs/validacao.md) associa cada evidência à verificação correspondente.
